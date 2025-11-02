@@ -1,6 +1,4 @@
-if engine.ActiveGamemode() == "terrortown" then 
-  local ply = LocalPlayer()
-
+if engine.ActiveGamemode() == "terrortown" then
   -- util_get_equipment_data.lua
   local fallbackModels = {
     ["weapon_ttt_c4"] = "models/weapons/w_c4_planted.mdl",
@@ -18,14 +16,13 @@ if engine.ActiveGamemode() == "terrortown" then
   local function getAllItems()
       local items = {}
 
-      local role = ply:GetRole()
+      local role = LocalPlayer():GetRole()
 
       if role ~= 0 then
         for k, v in pairs(EquipmentItems[role]) do
           table.insert(items, v)
         end
       end
-      
       for k, v in pairs(weapons.GetList()) do
         if v.CanBuy and table.HasValue(v.CanBuy, role) then
           v.id = WEPS.GetClass(v)
@@ -37,12 +34,12 @@ if engine.ActiveGamemode() == "terrortown" then
   end
 
   local function canOrderItem(item)
-    local credits = ply:GetCredits()
+    local credits = LocalPlayer():GetCredits()
     local has_credits = credits > 0
 
-    local item_owned = tonumber(item.id) and ply:HasEquipmentItem(tonumber(item.id))
+    local item_owned = tonumber(item.id) and LocalPlayer():HasEquipmentItem(tonumber(item.id))
     local weapon_slot_occupied = ItemIsWeapon(item) and not CanCarryWeapon(item)
-    local limited_stock = item.limited and ply:HasBought(tostring(item.id))
+    local limited_stock = item.limited and LocalPlayer():HasBought(tostring(item.id))
 
     local can_order = has_credits and not item_owned and not weapon_slot_occupied and not limited_stock
 
@@ -80,7 +77,7 @@ if engine.ActiveGamemode() == "terrortown" then
 
   local function getIconColor(item)
     if canOrderItem(item) then return Vector(1, 1, 1) end
-    if ply:GetRole() == ROLE_TRAITOR then
+    if LocalPlayer():GetRole() == ROLE_TRAITOR then
       return Vector(0.8, 0.2, 0.2)
     else 
       return Vector(0.6, 0.6, 1)
@@ -95,7 +92,6 @@ if engine.ActiveGamemode() == "terrortown" then
       -- We need a name and a description and a model
       -- Sort out the equipment items first
       if (item.EquipMenuData) then
-        PrintTable(item)
         title = LANG.TryTranslation(item.PrintName) or item.PrintName
         desc = LANG.TryTranslation(item.EquipMenuData.desc) or item.EquipMenuData.desc
         model = fallbackModels[item.id] or item.WorldModel
@@ -109,7 +105,7 @@ if engine.ActiveGamemode() == "terrortown" then
         ["label"] = title,
         ["description"] = desc:gsub('[%c]', ' '),
         ["model"] = model,
-        onSelect = function() print("select!") attemptOrderEquipment(item) end,
+        onSelect = function() attemptOrderEquipment(item) end,
         isDisabled = !canOrderItem(item),
         disabledText = deriveDisabledText(item),
         col = getIconColor(item)
@@ -134,6 +130,7 @@ if engine.ActiveGamemode() == "terrortown" then
 
     hook.Add("Think", "OpenMyRadialMenu", function()
       if input.IsKeyDown(KEY_R) and not menu.Active and radialItems and #radialItems > 0 then
+        radialItems = getAllRadials()
         menu:Open(radialItems)
       end
     end)
@@ -141,12 +138,4 @@ if engine.ActiveGamemode() == "terrortown" then
 
   -- start the wait-for-radial loader
   InitTTTMenu()
-
-  local t_menu = CreateRadialMenu()
-  hook.Add("Think", "debugmenu", function ()
-    if input.IsKeyDown(KEY_R) and not t_menu.Active and radialItems and #radialItems > 0 then
-      local newItems = getAllRadials()
-      t_menu:Open(newItems)
-    end
-  end)
 end
