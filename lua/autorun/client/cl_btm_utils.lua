@@ -23,7 +23,7 @@ function canOrderItem(item)
 
   local item_owned = tonumber(item.id) and LocalPlayer():HasEquipmentItem(tonumber(item.id))
   local weapon_slot_occupied = ItemIsWeapon(item) and not CanCarryWeapon(item)
-  local limited_stock = item.limited and LocalPlayer():HasBought(tostring(item.id))
+  local limited_stock = item.LimitedStock and LocalPlayer():HasBought(tostring(item.id))
 
   local can_order = has_credits and not item_owned and not weapon_slot_occupied and not limited_stock
 
@@ -39,7 +39,7 @@ function deriveDisabledText(item)
   local parts = {}
 
   if not has_credits then table.insert(parts, "Not enough credits") end
-  if weapon_slot_occupied then table.insert(parts, "Weapon slot occupied") end
+  if weapon_slot_occupied then table.insert(parts, "Slot occupied") end
   if item_owned or limited_stock then table.insert(parts, "Out of stock") end
 
   if #parts == 0 then return nil end

@@ -15,8 +15,6 @@ function getAllItems()
     end
   end
 
-  PrintTable(items)
-
   return items
 end
 
